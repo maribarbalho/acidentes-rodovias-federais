@@ -302,7 +302,7 @@ ${int(p.a)} acidentes · ${int(p.m)} mortos` })),
   const c = (d, k) => m.condicoes.find((r) => r.dimensao === d && r.categoria === k);
   const pico = [...m.hora_dia].sort((a, b) => b.mortos - a.mortos)[0];
   $("t-contexto").textContent = `À noite morrem ${nf(1).format(c("fase_dia", "Plena Noite").mortos_por_100)} pessoas a cada 100 acidentes; de dia, ${nf(1).format(c("fase_dia", "Pleno dia").mortos_por_100)}. ` +
-    `Em pista simples, ${nf(1).format(c("tipo_pista", "Simples").mortos_por_100)}, contra ${nf(1).format(c("tipo_pista", "Dupla").mortos_por_100)} em pista dupla, onde não há como invadir a contramão. ` +
+    `Em pista simples, ${nf(1).format(c("tipo_pista", "Simples").mortos_por_100)}, contra ${nf(1).format(c("tipo_pista", "Dupla").mortos_por_100)} em pista dupla, onde os dois sentidos são separados. ` +
     `Em área rural, ${nf(1).format(c("urbano", "False").mortos_por_100)}; em área urbana, ${nf(1).format(c("urbano", "True").mortos_por_100)}. O horário com mais mortes é ${pico.dia_semana} às ${pico.hora}h, na volta dos fins de semana.`;
 
   // 05 vítimas
@@ -340,7 +340,7 @@ ${int(p.a)} acidentes · ${int(p.m)} mortos` })),
     ["Engines", "Polars · PySpark", "local em segundos; Databricks serverless no Unity Catalog"],
   ].map(([a, b, d], i) => `<div class="step"><div class="t">0${i + 1} · ${a}</div><div class="h">${b}</div><div class="d">${d}</div></div>`).join("");
   $("qualidade").innerHTML = "<tbody>" + [
-    ["Totais Polars × PySpark no Databricks (acidentes, mortos, pessoas, óbitos)", "5 de 5 iguais", true],
+    ["Totais Polars × PySpark no Databricks (acidentes, mortos, pessoas, óbitos e mortos de 2021–2025)", "5 de 5 iguais", true],
     ["Mortos nas ocorrências × pessoas com estado “Óbito” (2021–2025)", `${int(q.mortos_ocorrencias)} × ${int(q.obitos_pessoas)}`, q.mortos_ocorrencias === q.obitos_pessoas],
     ["Ocorrências sem BR ou km", int(q.sem_br_ou_km), q.sem_br_ou_km === 0],
     ["Ocorrências com coordenada fora do Brasil", int(q.sem_coordenada_valida), true],

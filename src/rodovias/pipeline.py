@@ -145,7 +145,8 @@ def gold(ac: pl.DataFrame, vi: pl.DataFrame) -> dict:
 
     condicoes = []
     for dim in ["fase_dia", "condicao_meteo", "tipo_pista", "tracado", "urbano"]:
-        g = _letalidade(recorte.group_by(dim).agg(_agg())).filter(pl.col("acidentes") >= 300)
+        g = (_letalidade(recorte.group_by(dim).agg(_agg())).filter(pl.col("acidentes") >= 300)
+             .sort(["acidentes", dim], descending=[True, False]))
         condicoes += [{"dimensao": dim, "categoria": str(r[dim]), **{k: r[k] for k in ["acidentes", "mortos", "mortos_por_100"]}}
                       for r in g.iter_rows(named=True)]
 
@@ -165,7 +166,7 @@ def gold(ac: pl.DataFrame, vi: pl.DataFrame) -> dict:
              pl.col("lon").filter(pl.col("coord_valida")).median().alias("lon"),
              pl.col("municipio").mode().first().alias("municipio"))
         .pipe(_letalidade)
-        .sort(["mortos", "acidentes"], descending=True)
+        .sort(["mortos", "acidentes", "uf", "br", "km_ini"], descending=[True, True, False, False, False])
     )
 
     por_uf = _letalidade(recorte.group_by("uf").agg(_agg()).sort("uf"))
@@ -191,8 +192,8 @@ def gold(ac: pl.DataFrame, vi: pl.DataFrame) -> dict:
     )
     vitimas = {
         "total_obitos": obitos.height,
-        "por_veiculo": obitos.group_by("tipo_veiculo").agg(pl.len().alias("obitos")).sort("obitos", descending=True).to_dicts(),
-        "por_envolvido": obitos.group_by("tipo_envolvido").agg(pl.len().alias("obitos")).sort("obitos", descending=True).to_dicts(),
+        "por_veiculo": obitos.group_by("tipo_veiculo").agg(pl.len().alias("obitos")).sort(["obitos", "tipo_veiculo"], descending=[True, False], nulls_last=True).to_dicts(),
+        "por_envolvido": obitos.group_by("tipo_envolvido").agg(pl.len().alias("obitos")).sort(["obitos", "tipo_envolvido"], descending=[True, False], nulls_last=True).to_dicts(),
         "por_idade_sexo": obitos.with_columns(faixa.alias("faixa")).group_by(["faixa", "sexo"]).agg(pl.len().alias("obitos")).sort(["faixa", "sexo"]).to_dicts(),
     }
 
@@ -214,8 +215,8 @@ def gold(ac: pl.DataFrame, vi: pl.DataFrame) -> dict:
                  "anos_serie": [2017, 2025], "anos_recorte": list(ANOS_CAUSA)},
         "qualidade": qualidade,
         "anual": anual.to_dicts(),
-        "causas": causas.sort("mortos", descending=True).to_dicts(),
-        "tipos": tipos.sort("mortos", descending=True).to_dicts(),
+        "causas": causas.sort(["mortos", "causa"], descending=[True, False]).to_dicts(),
+        "tipos": tipos.sort(["mortos", "tipo"], descending=[True, False]).to_dicts(),
         "condicoes": condicoes,
         "hora_dia": hora_dia.select(["dia_semana", "dia_idx", "hora", "acidentes", "mortos"]).to_dicts(),
         "trechos": trechos.head(40).to_dicts(),
